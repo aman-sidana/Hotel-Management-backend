@@ -213,7 +213,10 @@ exports.allhotel = async (req, res) => {
             const updatedHotels = await Promise.all(
                 hotels.map(async (h) => {
                     const addedRoomsCount = await RoomDetails.countDocuments({ hotelId: h._id, isActive: true });
-                    return { ...h.toObject(), addedRoomsCount };
+                    const lowestRoom = await RoomDetails.findOne({ hotelId: h._id, isActive: true })
+                        .sort({ pricePerNight: 1 })
+                        .select("pricePerNight");
+                    return { ...h.toObject(), addedRoomsCount, startingPrice: lowestRoom?.pricePerNight || null };
                 })
             );
 
@@ -243,7 +246,10 @@ exports.allhotel = async (req, res) => {
         const result = await Promise.all(
             rawResult.map(async (h) => {
                 const addedRoomsCount = await RoomDetails.countDocuments({ hotelId: h._id, isActive: true });
-                return { ...h.toObject(), addedRoomsCount };
+                const lowestRoom = await RoomDetails.findOne({ hotelId: h._id, isActive: true })
+                    .sort({ pricePerNight: 1 })
+                    .select("pricePerNight");
+                return { ...h.toObject(), addedRoomsCount, startingPrice: lowestRoom?.pricePerNight || null };
             })
         );
 
@@ -482,7 +488,10 @@ exports.allUserhotel = async (req, res) => {
         const hotels = await Promise.all(
             rawHotels.map(async (hotel) => {
                 const addedRoomsCount = await RoomDetails.countDocuments({ hotelId: hotel._id, isActive: true });
-                return { ...hotel, addedRoomsCount };
+                const lowestRoom = await RoomDetails.findOne({ hotelId: hotel._id, isActive: true })
+                    .sort({ pricePerNight: 1 })
+                    .select("pricePerNight");
+                return { ...hotel, addedRoomsCount, startingPrice: lowestRoom?.pricePerNight || null };
             })
         );
 

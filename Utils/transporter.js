@@ -15,7 +15,7 @@ exports.info = async (to, subject, html) => {
       },
       body: JSON.stringify({
         sender: {
-          name: "THE Guest's",
+          name: "InnSync",
           email: process.env.EMAIL_USER
         },
         to: [
